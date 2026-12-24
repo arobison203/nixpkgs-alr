@@ -1,0 +1,71 @@
+--- a/apps/server/src/auth/EnvironmentAuth.ts
++++ b/apps/server/src/auth/EnvironmentAuth.ts
+@@ -24,6 +24,7 @@
+   DpopFailureReason,
+   type DpopFailureReason as DpopFailureReasonType,
+   mcpClientScopes,
++  type RuntimeMode,
+ } from "@t3tools/contracts";
+ import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
+ import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
+@@ -603,6 +604,7 @@
+       readonly subject?: string;
+       readonly scopes?: ReadonlyArray<AuthEnvironmentScope>;
+       readonly label?: string;
++      readonly runtimeModeCeiling?: RuntimeMode;
+     }) => Effect.Effect<IssuedBearerSession, ServerAuthInternalError>;
+     readonly listSessions: () => Effect.Effect<
+       ReadonlyArray<AuthClientSession>,
+@@ -1389,6 +1391,7 @@
+           deviceType: "bot",
+         },
+         ...(input?.ttl ? { ttl: input.ttl } : {}),
++        ...(input?.runtimeModeCeiling ? { runtimeModeCeiling: input.runtimeModeCeiling } : {}),
+       })
+       .pipe(
+         Effect.map(
+--- a/apps/server/src/cli/auth.ts
++++ b/apps/server/src/cli/auth.ts
+@@ -3,6 +3,7 @@
+   AuthRevokePairingLinkInput,
+   AuthSessionId,
+   AuthStandardClientScopes,
++  RuntimeMode,
+ } from "@t3tools/contracts";
+ import * as Console from "effect/Console";
+ import * as Effect from "effect/Effect";
+@@ -81,6 +82,16 @@
+   Flag.optional,
+ );
+ 
++// An MCP client's runtime-mode cap (its `subject` must be `mcp-client`). Without
++// it, a token with orchestration:operate starts every thread at approval-required.
++const runtimeModeCeilingFlag = Flag.String("runtime-mode-ceiling").pipe(
++  Flag.withSchema(RuntimeMode),
++  Flag.withDescription(
++    "Highest runtime mode an MCP client (subject `mcp-client`) may start threads at: approval-required, auto-accept-edits, auto or full-access.",
++  ),
++  Flag.optional,
++);
++
+ const baseUrlFlag = Flag.String("base-url").pipe(
+   Flag.withSchema(
+     Schema.URLFromString.pipe(
+@@ -296,6 +307,7 @@
+   ttl: ttlFlag,
+   label: labelFlag,
+   subject: subjectFlag,
++  runtimeModeCeiling: runtimeModeCeilingFlag,
+   tokenOnly: tokenOnlyFlag,
+   json: jsonFlag,
+ }).pipe(
+@@ -310,6 +322,9 @@
+             ...(Option.isSome(flags.ttl) ? { ttl: flags.ttl.value } : {}),
+             ...(Option.isSome(flags.label) ? { label: flags.label.value } : {}),
+             ...(Option.isSome(flags.subject) ? { subject: flags.subject.value } : {}),
++            ...(Option.isSome(flags.runtimeModeCeiling)
++              ? { runtimeModeCeiling: flags.runtimeModeCeiling.value }
++              : {}),
+           });
+           yield* Console.log(
+             formatIssuedSession(issued, {
