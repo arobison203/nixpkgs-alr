@@ -5,13 +5,13 @@ let
   # nixpkgs-unstable lags upstream releases. Bump from
   # https://github.com/pingdotgg/t3code/releases/latest: set version,
   # blank the hashes, and fill them in from the build errors.
-  t3codeVersion = "0.1.16";
+  t3codeVersion = "0.1.17";
 
   src = pkgs.fetchFromGitHub {
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${t3codeVersion}";
-    hash = "sha256-g7iwYrCBnxcIZ/oOC7JmHyY3Z32dVq6R5j0+1MJtw8M=";
+    hash = "sha256-S9Rq49GulW3bryT66IfT1wvAtw5zswnT8JvfPwgxazM=";
   };
 
   # Its lockfile needs the pnpm in package.json's packageManager; older
@@ -53,7 +53,7 @@ let
     version = t3codeVersion;
     inherit src pnpmWorkspaces;
     fetcherVersion = 5;
-    hash = "sha256-knQiHSpNtu9qI3Ac52SGrejLsU7AXlQuZpyKH/a18Yg=";
+    hash = "sha256-KDRjbS8RRTLX6LMIEZFUng6dDAgB7FAa6qxDx7nwD5U=";
   };
 
   # Adds `t3 auth session issue --runtime-mode-ceiling`. Without it the CLI
