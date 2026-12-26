@@ -37,7 +37,7 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
     pnpm = t3codePnpm;
     inherit (finalAttrs) pname version src pnpmWorkspaces;
     fetcherVersion = 5;
-    hash = pkgs.lib.fakeHash;
+    hash = "sha256-+d1DXudweK98hZbciSMLUeIDzPJkcgfDRg5ZEB8+KrY=";
   };
 
   # The license notices plugin reads SPDX texts from here instead of
