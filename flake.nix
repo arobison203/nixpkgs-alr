@@ -1,23 +1,21 @@
 {
   description = "Custom Nix packages shared across Allie's hosts (tcam, homelab)";
 
-  inputs = { };
+  # Pinned here, not taken from callers: every host gets the same derivations.
+  # Callers must not set `inputs.nixpkgs-alr.inputs.nixpkgs.follows`.
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = _: {
-    # Evaluate against the caller's pkgs and unstable (no extra nixpkgs evaluation).
-    lib.mkPackages =
-      {
-        pkgs,
-        unstable ? pkgs,
-      }:
-      import ./pkgs/t3code { inherit pkgs unstable; };
-
-    # Convenience overlay when pkgs.unstable is already present (e.g. tcam).
-    overlays.default =
-      final: prev:
-      import ./pkgs/t3code {
-        pkgs = prev;
-        unstable = final.unstable or prev;
-      };
-  };
+  outputs =
+    { nixpkgs, ... }:
+    {
+      # legacyPackages, not packages: t3codeVersion is a string.
+      legacyPackages.x86_64-linux =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        in
+        import ./pkgs/t3code {
+          inherit pkgs;
+          unstable = pkgs;
+        };
+    };
 }
