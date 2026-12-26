@@ -17,4 +17,7 @@ jobs:
         with:
           name: alr
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          # Build-only inputs no host downloads (pnpm deps alone are 2.3 GB of
+          # the 5 GB free tier). None is in a pushed output's closure.
+          pushFilter: '-(pnpm-deps|source|vendor|vendor-staging)$|\.tar\.gz$'
       - run: nix build -L .#t3code .#t3code-server
