@@ -13,6 +13,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
+      # The frontend and the desktop app ship together: a T3 bump that leaves
+      # the frontend on the previous release must not reach any host.
+      - name: Frontend is on the T3 Code release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(nix eval --raw .#t3codeVersion)
+          rev=$(jq -r '.nodes["t3code-frontend"].locked.rev' flake.lock)
+          behind=$(gh api "repos/pingdotgg/t3code/compare/v$version...arobison203:t3code:$rev" --jq .behind_by)
+          if [ "$behind" != 0 ]; then
+            echo "::error file=flake.lock::t3code-frontend ${rev:0:7} is $behind commits behind T3 Code v$version. Merge v$version into garage/bots, then run nix flake update t3code-frontend."
+            exit 1
+          fi
+          echo "t3code-frontend ${rev:0:7} is on T3 Code v$version."
       - uses: cachix/cachix-action@v18
         with:
           name: alr
@@ -20,4 +34,4 @@ jobs:
           # Build-only inputs no host downloads (pnpm deps alone are 2.3 GB of
           # the 5 GB free tier). None is in a pushed output's closure.
           pushFilter: '-(pnpm-deps|source|vendor|vendor-staging)$|\.tar\.gz$'
-      - run: nix build -L .#t3code .#t3code-server
+      - run: nix build -L .#t3code .#t3code-server .#t3code-frontend

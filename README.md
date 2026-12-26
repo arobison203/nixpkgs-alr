@@ -6,7 +6,8 @@ Custom Nix packages shared between `tcam` and `homelab`. Built against this flak
 
 - `t3code`: T3 Code desktop app + server CLI, patched with `mcp-runtime-mode-ceiling.patch`.
 - `t3code-server`: Headless server-only build (`nodejs_26` + `t3code-resource-monitor`, no Electron or desktop dependencies), reusing `t3code`'s `pnpmDeps` hash.
-- `t3codePnpm`, `t3codeVersion`: Shared pnpm binary and version for downstream builds (e.g. custom T3 frontends).
+- `t3code-frontend`: The custom T3 frontend (`arobison203/t3code`, `garage/bots`, the Bots section), built for View → Use Custom Frontend….
+- `t3codePnpm`, `t3codeVersion`: Shared pnpm binary and version.
 
 ## Usage
 
@@ -18,6 +19,15 @@ in
 ```
 
 Bump nixpkgs with `nix flake update nixpkgs`, then rebuild; callers pick it up with `nix flake update nixpkgs-alr`.
+
+## Bumping T3 Code
+
+The desktop app and the frontend ship together, so bump both in one commit:
+
+1. Merge the new upstream tag into `garage/bots` in `arobison203/t3code`.
+2. Set `t3codeVersion` in `pkgs/t3code/default.nix`, blank the hashes, and run `nix flake update t3code-frontend`.
+3. Push. CI fails if the frontend is behind `v$t3codeVersion`, and reports any stale hash.
+4. Once CI is green, run `nix flake update nixpkgs-alr` in tcam and homelab.
 
 ## Binary cache
 

@@ -18,7 +18,25 @@
     },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "t3code-frontend": "t3code-frontend"
+      }
+    },
+    "t3code-frontend": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798326740,
+        "narHash": "sha256-9yZMfiN8U2ABmj/9/W9PP/vXxbJOcV8qXulK8PBpzkA=",
+        "owner": "arobison203",
+        "repo": "t3code",
+        "rev": "898740c360be8a4cd5bb3bd720d949c4d8ee51a7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "arobison203",
+        "ref": "garage/bots",
+        "repo": "t3code",
+        "type": "github"
       }
     }
   },
