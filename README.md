@@ -8,6 +8,7 @@ Custom Nix packages shared between `tcam` and `homelab`. Built against this flak
 - `t3code-server`: Headless server-only build (`nodejs_26` + `t3code-resource-monitor`, no Electron or desktop dependencies), reusing `t3code`'s `pnpmDeps` hash.
 - `t3code-frontend`: The custom T3 frontend (`arobison203/t3code`, `garage/bots`, the Bots section), built for View → Use Custom Frontend….
 - `t3codePnpm`, `t3codeVersion`: Shared pnpm binary and version.
+- `pi-roam`: Pi Roam (`@earendil-works/pi-roam`), bundled with Node 26.15.1+, `esbuild`, and all `pi-env` remote daemons.
 
 ## Usage
 

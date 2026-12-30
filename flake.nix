@@ -33,6 +33,7 @@
             inherit (t3) t3codeVersion t3codePnpm;
             src = t3code-frontend;
           };
+          pi-roam = pkgs.callPackage ./pkgs/pi-roam { };
         };
     };
 }

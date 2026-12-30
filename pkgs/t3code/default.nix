@@ -71,36 +71,11 @@ let
     version = t3codeVersion;
     inherit src pnpmWorkspaces pnpmDeps;
 
-    # nixpkgs (0.1.8) swaps the dev server's "localhost" for 127.0.0.1;
-    # upstream does that itself now, so keep only the license data.
-    postPatch = builtins.replaceStrings [
-      ''
-        substituteInPlace apps/web/vite.config.ts \
-          --replace-fail 'const host = explicitHost || "localhost";' \
-                         'const host = explicitHost || "127.0.0.1";'
-      ''
-    ] [ "" ] old.postPatch;
+    # t3codePnpm is >= 12.20 so upstream nixpkgs's pnpm <12.20 catalog
+    # workaround is unnecessary (and fails against pnpmDeps built without it).
+    prePnpmInstall = "";
 
     patches = (old.patches or [ ]) ++ t3codePatches;
-
-    # Prebuilt npm native modules (koffi, transcribe-cpp for voice
-    # input, sharp, xa11y) expect FHS library paths; patch their
-    # RUNPATHs or voice input fails with "libstdc++.so.6: cannot open".
-    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.autoPatchelfHook ];
-    buildInputs = (old.buildInputs or [ ]) ++ [
-      pkgs.stdenv.cc.cc.lib
-      pkgs.vulkan-loader
-      pkgs.libxkbcommon
-    ];
-    # Bundled musl variants are never loaded on glibc.
-    autoPatchelfIgnoreMissingDeps = [ "libc.musl-x86_64.so.1" ];
-
-    # The app names its Wayland window com.t3tools.T3Code (setDesktopName
-    # at startup), but the entry claims "t3code". GNOME then matched the
-    # window to the icon-less URL-handler entry the app writes to
-    # ~/.local/share/applications, so the dock showed a generic icon.
-    # GNOME checks StartupWMClass before desktop file names.
-    desktopItems = map (item: item.override { startupWMClass = "com.t3tools.T3Code"; }) old.desktopItems;
   });
 
   t3code = unstable.t3code.override {
